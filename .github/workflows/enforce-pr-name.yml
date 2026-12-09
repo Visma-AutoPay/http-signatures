@@ -9,11 +9,12 @@ jobs:
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - name: Check if PR title has AUTOPAY-NNNNN prefix
+      - name: Check if PR title has AUTOPAY-NNNNN or AUTDEV-N prefix
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          echo "$PR_TITLE" | grep -qE '^AUTOPAY-[0-9]{5,}' && exit 0
-          echo "❌ PR title must start with 'AUTOPAY-' followed by a number (e.g. AUTOPAY-12345)."
+          # Jira issues: AUTOPAY-12345 (5+ digits). Linear issues in Autopay Dev: AUTDEV-1, AUTDEV-123, ...
+          echo "$PR_TITLE" | grep -qE '^(AUTOPAY-[0-9]{5,}|AUTDEV-[0-9]+)' && exit 0
+          echo "❌ PR title must start with a Jira key (e.g. AUTOPAY-12345) or a Linear key (e.g. AUTDEV-123)."
           echo "❌ But it is: $PR_TITLE"
           exit 1
